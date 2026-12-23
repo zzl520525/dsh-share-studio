@@ -1,10 +1,10 @@
 window.__ModuleLoader__.load({
-  id: '@local/conversation-share',
+  id: 'dsh-share-studio',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
-    const NS = 'conversationShare';
-    const PANEL_ID = 'conversation-shares';
+    const NS = 'shareStudio';
+    const PANEL_ID = 'share-studio';
     const EMPTY = Object.freeze({});
 
     const EN = {
@@ -189,7 +189,7 @@ window.__ModuleLoader__.load({
       'settings.ossBucketPlaceholder': 'my-bucket',
       'settings.ossBucketRequirements': 'Uploaded objects must be publicly readable or served by a CDN, and the viewer page and manifest/files must resolve under the same origin. The S3 write endpoint may stay private.',
       'settings.ossPrefix': 'Object prefix',
-      'settings.ossPrefixPlaceholder': 'conversation-share',
+      'settings.ossPrefixPlaceholder': 'dsh-share-studio',
       'settings.ossPublicBaseUrl': 'Public base URL',
       'settings.ossPublicBaseUrlPlaceholder': 'https://cdn.example.com',
       'settings.ossPublicBaseHelp': 'Public URL used for uploaded objects (bucket website or CDN base). Leave empty to derive it from the endpoint and bucket; providers such as R2 require an explicit public URL.',
@@ -437,7 +437,7 @@ window.__ModuleLoader__.load({
       'settings.ossBucketPlaceholder': 'my-bucket',
       'settings.ossBucketRequirements': '上传的对象必须可公开读取或由 CDN 提供，并且查看页与 manifest/文件必须位于同一来源。写入用的 S3 Endpoint 可以是私有地址。',
       'settings.ossPrefix': '对象前缀',
-      'settings.ossPrefixPlaceholder': 'conversation-share',
+      'settings.ossPrefixPlaceholder': 'dsh-share-studio',
       'settings.ossPublicBaseUrl': '公开访问基础地址',
       'settings.ossPublicBaseUrlPlaceholder': 'https://cdn.example.com',
       'settings.ossPublicBaseHelp': '用于拼接上传对象的公开访问地址（存储桶静态网站或 CDN 基础地址）。留空时根据 Endpoint 和存储桶推导；R2 等服务需要显式填写。',
@@ -1462,11 +1462,11 @@ window.__ModuleLoader__.load({
       try {
         return await renderRichImageBlob(args);
       } catch (richError) {
-        console.warn('conversation-share: rich image rendering failed; using the text fallback', richError);
+        console.warn('dsh-share-studio: rich image rendering failed; using the text fallback', richError);
         try {
           return await renderPlainImageBlob(args);
         } catch (plainError) {
-          console.error('conversation-share: image rendering failed', richError, plainError);
+          console.error('dsh-share-studio: image rendering failed', richError, plainError);
           if (richError && typeof richError.code === 'string') throw richError;
           if (plainError && typeof plainError.code === 'string') throw plainError;
           throw imageExportError('image_generation_failed');
@@ -1541,7 +1541,7 @@ window.__ModuleLoader__.load({
           endpoint: oss.endpoint ?? '',
           region: oss.region ?? 'us-east-1',
           bucket: oss.bucket ?? '',
-          prefix: oss.prefix ?? 'conversation-share',
+          prefix: oss.prefix ?? 'dsh-share-studio',
           publicBaseUrl: oss.publicBaseUrl ?? '',
           forcePathStyle: Boolean(oss.forcePathStyle),
           accessKeyId: oss.accessKeyId ?? '',
@@ -2150,10 +2150,10 @@ window.__ModuleLoader__.load({
       if (success) {
         const copyFailure = success.kind === 'image' ? t('dialog.imageCopyFailed') : t('error.copy_failed');
         if (success.kind === 'image') {
-          const safeName = String(success.image.title || 'conversation-share')
+          const safeName = String(success.image.title || 'dsh-share-studio')
             .replace(/[\\/:*?"<>|]+/g, ' ')
             .trim()
-            .slice(0, 80) || 'conversation-share';
+            .slice(0, 80) || 'dsh-share-studio';
           const downloadImage = () => { triggerBlobDownload(success.blob, `${safeName}.png`); };
           const copyImage = () => {
             if (!navigator.clipboard || typeof window.ClipboardItem === 'undefined') {
@@ -3401,40 +3401,40 @@ window.__ModuleLoader__.load({
       inject: ['slots', 'locale', 'layout'],
       apply(ctx) {
         const store = createUiStore();
-        ctx.effect(() => ctx.locale.register(NS, LOCALE_DICTS), 'conversation-share: dictionaries');
+        ctx.effect(() => ctx.locale.register(NS, LOCALE_DICTS), 'dsh-share-studio: dictionaries');
         const t = ctx.locale.bind(NS);
         ctx.effect(() => {
           const style = document.createElement('style');
-          style.setAttribute('data-dsh-plugin', '@local/conversation-share');
+          style.setAttribute('data-dsh-plugin', 'dsh-share-studio');
           style.textContent = STYLES;
           document.head.appendChild(style);
           return () => { style.remove(); };
-        }, 'conversation-share: styles');
+        }, 'dsh-share-studio: styles');
 
         ctx.slots.inject('conversation.chat.user-actions', () => ctx.slots.register({
           name: 'conversation.chat.user-actions',
-          id: 'conversation-share-select',
+          id: 'share-studio-select',
           order: 20,
           locale: NS,
           inject: () => ({ store }),
         }, MessageShareAction));
         ctx.slots.inject('conversation.chat.assistant-actions', () => ctx.slots.register({
           name: 'conversation.chat.assistant-actions',
-          id: 'conversation-share-select',
+          id: 'share-studio-select',
           order: 20,
           locale: NS,
           inject: () => ({ store }),
         }, MessageShareAction));
         ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
           name: 'conversation.session.header.utilities',
-          id: 'conversation-share',
+          id: 'share-studio',
           order: -6,
           locale: NS,
           inject: () => ({ store }),
         }, HeaderShareAction));
         ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
           name: 'conversation.composer.dock',
-          id: 'conversation-share-bar',
+          id: 'share-studio-bar',
           order: 10,
           locale: NS,
           inject: () => ({ store, openManager: () => { ctx.layout.selectPanel(PANEL_ID); } }),

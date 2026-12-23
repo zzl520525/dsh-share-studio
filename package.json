@@ -1,7 +1,12 @@
 {
-  "name": "dsh-conversation-share",
+  "name": "dsh-share-studio",
   "version": "1.0.0",
   "description": "Share selected conversation messages through a light local PNG export (including message images), a Cloudflare named tunnel, encrypted S3-compatible storage, or the official hosted service at share.fanquanr.com.cn.",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zzl520525/dsh-share-studio.git"
+  },
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -16,7 +21,9 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "README_CN.md",
+    "LICENSE"
   ],
   "engines": {
     "dsh": "^0.3.0-rc.2"

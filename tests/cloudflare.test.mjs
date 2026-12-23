@@ -11,7 +11,7 @@ import { prepareShareFixture } from './fixtures.mjs';
 const ACCOUNT_ID = '0123456789abcdef0123456789abcdef';
 const HOSTNAME = 'share.example.com';
 const ZONE_ID = 'zone-1';
-const TUNNEL_NAME = 'dsh-conversation-share-test';
+const TUNNEL_NAME = 'dsh-share-studio-test';
 
 function response(result, { success = true, status = 200, errors = [] } = {}) {
   return new Response(JSON.stringify({ success, errors, messages: [], result }), {

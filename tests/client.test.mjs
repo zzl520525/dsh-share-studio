@@ -98,29 +98,29 @@ test('client module registers the header, message actions, composer dock, sideba
 
   assert.equal(byName('conversation.chat.user-actions').length, 1);
   assert.equal(byName('conversation.chat.assistant-actions').length, 1);
-  assert.equal(byName('conversation.chat.user-actions')[0].options.id, 'conversation-share-select');
-  assert.equal(byName('conversation.chat.assistant-actions')[0].options.id, 'conversation-share-select');
+  assert.equal(byName('conversation.chat.user-actions')[0].options.id, 'share-studio-select');
+  assert.equal(byName('conversation.chat.assistant-actions')[0].options.id, 'share-studio-select');
 
   const header = byName('conversation.session.header.utilities')[0];
-  assert.equal(header.options.id, 'conversation-share');
+  assert.equal(header.options.id, 'share-studio');
   assert.equal(typeof header.component, 'function');
 
   const dock = byName('conversation.composer.dock')[0];
-  assert.equal(dock.options.id, 'conversation-share-bar');
+  assert.equal(dock.options.id, 'share-studio-bar');
   assert.equal(typeof dock.component, 'function');
 
   const main = byName('main')[0];
-  assert.equal(main.options.key, 'conversation-shares');
+  assert.equal(main.options.key, 'share-studio');
   assert.equal(typeof main.component, 'function');
 
   const panel = byName('sidebar.panellist')[0];
-  assert.equal(panel.options.id, 'conversation-shares');
+  assert.equal(panel.options.id, 'share-studio');
   assert.equal(panel.options.order, 20);
   assert.equal(panel.options.label(), 'Shares');
   assert.equal(typeof panel.component, 'function');
 
   assert.equal(localeRegistrations.length, 1);
-  assert.equal(localeRegistrations[0].namespace, 'conversationShare');
+  assert.equal(localeRegistrations[0].namespace, 'shareStudio');
   const { en, zh } = localeRegistrations[0].dicts;
   assert.deepEqual(Object.keys(en).sort(), Object.keys(zh).sort());
   assert.deepEqual(Object.keys(localeRegistrations[0].dicts).sort(), ['de', 'en', 'es', 'fr', 'ja', 'pt', 'ru', 'zh']);
@@ -131,6 +131,7 @@ test('client module registers the header, message actions, composer dock, sideba
   const style = created[0];
   assert.equal(style.tag, 'style');
   assert.equal(style.appended, true);
+  assert.equal(style.attrs['data-dsh-plugin'], packageJson.name);
   assert.match(style.textContent, /--dsw-alias-bg-base/);
   assert.match(style.textContent, /--dsw-alias-label-primary/);
   assert.doesNotMatch(style.textContent, /#[0-9a-fA-F]{3,8}\b/);
@@ -188,6 +189,7 @@ test('all visible client strings and host error codes are localized in English a
 });
 
 test('manifest, locales, icon, and patch form a complete bundle', async () => {
+  assert.equal(packageJson.name, 'dsh-share-studio');
   assert.equal(packageJson.type, 'module');
   assert.equal(packageJson.dsh.bundle.patch, './cordis.patch.yml');
   assert.equal(packageJson.dsh.client.platform, 'web');
@@ -195,12 +197,16 @@ test('manifest, locales, icon, and patch form a complete bundle', async () => {
   assert.equal(packageJson.exports['./client'], './client.js');
   assert.equal(packageJson.exports['./icon'], './icon.svg');
   assert.equal(packageJson.engines.dsh, '^0.3.0-rc.2');
-  for (const required of ['index.js', 'client.js', 'lib', 'cordis.patch.yml', 'locale/*.json', 'icon.svg', 'README.md']) {
+  assert.notEqual(packageJson.private, true);
+  assert.equal(packageJson.license, 'SEE LICENSE IN LICENSE');
+  assert.equal(packageJson.repository.type, 'git');
+  assert.match(packageJson.repository.url, /^git\+https:\/\/github\.com\/[^/]+\/dsh-share-studio\.git$/);
+  for (const required of ['index.js', 'client.js', 'lib', 'cordis.patch.yml', 'locale/*.json', 'icon.svg', 'README.md', 'README_CN.md', 'LICENSE']) {
     assert.ok(packageJson.files.includes(required), `package files includes ${required}`);
   }
   const patch = await fs.readFile(path.join(root, 'cordis.patch.yml'), 'utf8');
-  assert.match(patch, /@local\/conversation-share/);
-  assert.match(patch, /id: conversation-share/);
+  assert.ok(patch.includes(`name: '${packageJson.name}'`));
+  assert.match(patch, /id: share-studio/);
 
   for (const locale of ['en', 'zh']) {
     const json = JSON.parse(await fs.readFile(path.join(root, 'locale', `${locale}.json`), 'utf8'));

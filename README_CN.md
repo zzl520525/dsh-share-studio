@@ -1,5 +1,7 @@
 # 会话分享（Conversation share）
 
+简体中文 | [English](README.md)
+
 在任意对话中多选消息，按 **分享** 管理页选定的方式发布分享。当前支持四种全局分享方式：
 
 | 方式 | 用途 | 是否需要联网服务 |
@@ -50,7 +52,7 @@
 
 `cloudflared` 首次使用时会下载（约 55 MB）并校验 SHA-256，缓存在数据目录的 `tools/cloudflared/`。公网就绪探测会请求 `/s/` 并期望收到带 `nosniff` 头的 404 响应。状态会显示在分享设置区域；连接器断开时会自动退避重连。公开流量只会到达只响应 `/s` 路径的专用分享服务，DSH 主程序、已认证 API 和所有者界面不会暴露。
 
-插件不会自动删除 Cloudflare 账户中的命名隧道或 DNS 记录。切换分享方式或停用插件只会停止本机 `cloudflared` 并关闭专用分享服务；确定不再使用后，可在 Cloudflare 后台删除名称以 `dsh-conversation-share-` 开头的隧道及对应 CNAME。
+插件不会自动删除 Cloudflare 账户中的命名隧道或 DNS 记录。切换分享方式或停用插件只会停止本机 `cloudflared` 并关闭专用分享服务；确定不再使用后，可在 Cloudflare 后台删除名称以 `dsh-share-studio-` 开头的隧道及对应 CNAME。
 
 ### OSS / S3 兼容存储
 
@@ -67,25 +69,23 @@
 
 ### 官方托管
 
-在 [share.fanquanr.com.cn](https://share.fanquanr.com.cn/) 使用支付宝购买套餐后，订单页会显示 **官方托管 API Key**。在插件的 **分享 → 官方托管** 中保存这个 API Key，不需要本机隧道或对象存储凭据。
+在 [share.fanquanr.com.cn](https://share.fanquanr.com.cn/) 购买套餐后，订单页会显示 **官方托管 API Key**。在插件的 **分享 → 官方托管** 中保存这个 API Key，不需要本机隧道或对象存储凭据。
 
 - 插件在本地生成分享正文、文件和预览，用 AES-256-GCM 加密 manifest 和文件块后上传官方服务；服务只保存密文并托管通用查看页。解密密钥只放在链接的 `#k=...` 片段中，不会发送给服务端。
 - 官方服务提供统一域名 `https://share.fanquanr.com.cn`，链接形如 `https://share.fanquanr.com.cn/s/<id>/#k=...`。服务端会强制执行有效期和套餐配额；如果请求的有效期超过 API Key 或套餐允许的范围，服务端会缩短到允许值，插件会显示并使用实际有效期。
 - 每个 API Key 有有效期、最多同时有效分享数、总存储额度和单条分享最长有效期，具体以购买时套餐为准。API Key 到期或被撤销后，相关分享停止访问。
 - 删除官方托管分享时，插件会请求服务端删除对应的密文对象；服务端删除失败时不会删除本地记录，以免误显示为已撤销。修改标题或有效期时，插件会更新服务端的有效期并重新上传加密 manifest。
 - 官方托管 API Key 只保存在 DSH 的凭据存储中，不写入 `settings.json`。为防止丢失，购买后请保存订单页面；订单页地址中的查询参数可用于之后重新查看 API Key。
-- 旧版本的 `frp` 设置项和 `conversation-share/frp` 凭据记录名在内部保留以兼容已有配置，界面和文档中统一称为“官方托管”。
 
 ## 管理页
 
 - **分享方式**：选择图片 / Cloudflare / OSS / 官方托管，填写并保存设置；显示当前方式、隧道状态和错误详情。
 - **导出图片**：列出本机 PNG 记录，可下载、删除（删除需确认）。
 - **分享链接**：列出现有分享、模式徽标、状态、来源会话、文件摘要、有效期；可复制链接、打开、修改有效期和删除。不是当前模式提供公网链接的旧分享会显示“暂无公网链接”。
-- 旧版 Quick Tunnel 留下的分享记录仍保留；升级后不会再启动临时隧道，旧 `trycloudflare.com` 链接失效。切到 Cloudflare 命名隧道后，旧的本地分享 token 会通过新的主机名提供（路径仍为 `/s/<token>`）。
 
 ## 数据与安全
 
-- 数据目录默认是 `<DSH_HOME>/conversation-shares`，可通过插件行 `config.dataDir` 修改。
+- 数据目录默认是 `<DSH_HOME>/dsh-share-studio`，可通过插件行 `config.dataDir` 修改。已有旧数据目录的安装会继续沿用原目录，以保留已保存的分享。
   - `settings.json`：非秘密设置、隧道 ID/名称、Zone/DNS 缓存。
   - `shares.json` 与 `shares/<id>/`：分享记录和文件副本。
   - `images.json` 与 `images/<id>/image.png`：本机图片记录。

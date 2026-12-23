@@ -1,5 +1,6 @@
 import os from 'node:os';
 import path from 'node:path';
+import { existsSync } from 'node:fs';
 import { ShareStore } from './lib/share-store.js';
 import { PUBLIC_PREFIX, ShareService, renderPublicError } from './lib/service.js';
 import { ShareSettings } from './lib/settings.js';
@@ -16,7 +17,10 @@ function resolveDataDir(config) {
     return path.resolve(config.dataDir.trim());
   }
   const home = process.env.DSH_HOME || path.join(os.homedir(), '.dsh');
-  return path.join(home, 'conversation-shares');
+  const current = path.join(home, 'dsh-share-studio');
+  // Existing installations keep using their original data folder after the rename.
+  const legacy = path.join(home, 'conversation-shares');
+  return !existsSync(current) && existsSync(legacy) ? legacy : current;
 }
 
 async function readJsonBody(request) {
@@ -41,7 +45,7 @@ function failureResponse(logger, error) {
 }
 
 /**
- * Conversation share Host plugin: owns durable link storage, owner-only fetch
+ * Share Studio Host plugin: owns durable link storage, owner-only fetch
  * routes under `/api/share.*`, and anonymous share pages under `/s`.
  */
 export async function apply(ctx, config) {
@@ -64,7 +68,7 @@ export async function apply(ctx, config) {
   const ossPublisher = new OssPublisher({ settings, store, logger });
   const hostedPublisher = new HostedPublisher({ settings, store, logger });
   service = new ShareService({ ctx, store, settings, hosting, imageStore, ossPublisher, hostedPublisher, logger });
-  ctx.effect(() => () => hosting.stop(), 'conversation-share: hosting');
+  ctx.effect(() => () => hosting.stop(), 'dsh-share-studio: hosting');
   try {
     await hosting.apply();
   } catch (error) {
@@ -74,7 +78,7 @@ export async function apply(ctx, config) {
   // upgrade without blocking startup or failing the whole plugin if storage
   // credentials are temporarily unavailable.
   void ossPublisher.migrateViewerPages().catch((error) => {
-    logger?.warn?.(`conversation-share: could not refresh OSS viewer pages: ${error instanceof Error ? error.message : String(error)}`);
+    logger?.warn?.(`dsh-share-studio: could not refresh OSS viewer pages: ${error instanceof Error ? error.message : String(error)}`);
   });
 
   ctx.effect(() => ctx.webServer.register({
@@ -90,7 +94,7 @@ export async function apply(ctx, config) {
         return renderPublicError(language);
       }
     },
-  }), 'conversation-share: public share pages');
+  }), 'dsh-share-studio: public share pages');
 
   const routes = [
     ['/api/share.session', async (body) => service.sessionContext(body)],
@@ -120,6 +124,6 @@ export async function apply(ctx, config) {
           return failureResponse(logger, error);
         }
       },
-    }), `conversation-share: ${routePath}`);
+    }), `dsh-share-studio: ${routePath}`);
   }
 }

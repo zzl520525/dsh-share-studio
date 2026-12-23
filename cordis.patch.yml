@@ -1,4 +1,4 @@
 - insert:
-    - id: conversation-share
-      name: '@local/conversation-share'
+    - id: share-studio
+      name: 'dsh-share-studio'
       config: {}

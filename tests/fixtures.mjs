@@ -198,7 +198,7 @@ export function prepareShareFixture() {
             endpoint: '',
             region: 'us-east-1',
             bucket: '',
-            prefix: 'conversation-share',
+            prefix: 'dsh-share-studio',
             publicBaseUrl: '',
             forcePathStyle: false,
             accessKeyId: '',

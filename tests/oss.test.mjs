@@ -58,7 +58,7 @@ async function makePublisher(t, { failOnKey } = {}) {
       endpoint: 'https://s3.example.com',
       region: 'us-east-1',
       bucket: 'shares-bucket',
-      prefix: 'conversation-share',
+      prefix: 'dsh-share-studio',
       publicBaseUrl: 'https://cdn.example.com',
       accessKeyId: 'AKIAEXAMPLE',
       secretAccessKey: 'oss-secret-value',
@@ -114,7 +114,7 @@ test('OSS publishing encrypts the manifest and files, embeds no credentials, and
   const { store, publisher, createdClients, settings } = await makePublisher(t);
   const share = await createShare(store);
   const { publicUrl, provider } = await publisher.publishShare(share);
-  assert.match(publicUrl, /^https:\/\/cdn\.example\.com\/conversation-share\/[^/]+\/index\.html#k=[A-Za-z0-9_-]{43}$/);
+  assert.match(publicUrl, /^https:\/\/cdn\.example\.com\/dsh-share-studio\/[^/]+\/index\.html#k=[A-Za-z0-9_-]{43}$/);
   const key = new URL(publicUrl).hash.slice(3);
   assert.equal(key, provider.key);
   assert.equal(provider.type, 'oss');
@@ -168,7 +168,7 @@ test('OSS publishing encrypts the manifest and files, embeds no credentials, and
 test('OSS publishing cleans up uploaded objects when an upload fails', async (t) => {
   const { store, settings } = await makePublisher(t);
   const share = await createShare(store);
-  const prefix = `conversation-share/${share.id}`;
+  const prefix = `dsh-share-studio/${share.id}`;
   let lastClient;
   const failing = new OssPublisher({
     settings,
@@ -270,7 +270,7 @@ test('OSS is a full share-service mode with update and remote delete', async (t)
       endpoint: 'https://s3.example.com',
       region: 'us-east-1',
       bucket: 'shares-bucket',
-      prefix: 'conversation-share',
+      prefix: 'dsh-share-studio',
       publicBaseUrl: 'https://cdn.example.com',
       forcePathStyle: false,
       accessKeyId: 'AKIAEXAMPLE',
@@ -299,12 +299,12 @@ test('OSS is a full share-service mode with update and remote delete', async (t)
   });
   assert.equal(created.share.mode, 'oss');
   assert.equal(created.share.urlPath, null);
-  assert.match(created.share.url, /^https:\/\/cdn\.example\.com\/conversation-share\/[^/]+\/index\.html#k=/);
+  assert.match(created.share.url, /^https:\/\/cdn\.example\.com\/dsh-share-studio\/[^/]+\/index\.html#k=/);
   assert.equal(created.status.mode, 'oss');
   assert.equal(service.list().shares.length, 1);
   assert.equal(service.list().shares[0].url, created.share.url);
   const key = new URL(created.share.url).hash.slice(3);
-  const prefix = `conversation-share/${created.share.id}`;
+  const prefix = `dsh-share-studio/${created.share.id}`;
   let manifest = JSON.parse(decryptBytes(key, objects.get(`${prefix}/manifest.bin`).body).toString('utf8'));
   assert.equal(manifest.title, 'OSS service share');
   assert.equal(objects.size, 2);
