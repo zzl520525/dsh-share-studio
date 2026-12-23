@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Conversation share",
+    "description": "Share selected conversation messages with a globally chosen method under Shares: export a light-palette local PNG including message text and images, publish through your own Cloudflare named tunnel (API token, account ID, hostname), upload an AES-256-GCM encrypted static share to S3-compatible storage, or use the official hosted service at share.fanquanr.com.cn with an API key purchased via Alipay. The hosted service enforces plan expiry and quotas. Image records, links, expiry, and deletion are managed under Shares. OSS and hosted decryption happens in the browser and requires a secure HTTPS page; OSS also needs a public-read bucket or CDN. Share snapshots and settings stay under the DSH home directory; secrets use the DSH credential store."
+  }
+}
